@@ -26,3 +26,6 @@ db.sqlite3
 
 # Logs
 *.log
+
+# 個人用の開発メモ・今後の実装予定
+TODO.local.md

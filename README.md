@@ -8,7 +8,7 @@ Django REST Frameworkを使用してREST APIを構築し、Reactで実装され�
 
 ### 必要な環境
 
-- Python
+- Python 3.13.13
 - pip
 - Git
 

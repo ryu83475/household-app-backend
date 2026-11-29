@@ -9,6 +9,8 @@ Django REST Framework バックエンド設定
 - パスワードバリデーション
 - 言語・タイムゾーンの設定
 - 静的ファイルの設定
+- 本番環境のセキュリティ設定（HTTPS・HSTS・Cookie）
+- APIのリクエスト回数制限（Throttling）
 """
 
 from pathlib import Path
@@ -134,6 +136,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # 本番環境のセキュリティ設定
 if not DEBUG:
+    # HSTSを有効化（最初は60秒間）
+    SECURE_HSTS_SECONDS = 60
+
     # Nginxから転送されたHTTPS通信を認識する
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -143,3 +148,19 @@ if not DEBUG:
     # CookieをHTTPS通信に限定する
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+# Django REST Frameworkの設定
+REST_FRAMEWORK = {
+    # APIのリクエスト回数制限
+    "DEFAULT_THROTTLE_RATES": {
+        # api/views.pyのLoginView（ObtainAuthTokenを継承）に適用
+        # throttle_scope = "login" と対応
+        "login": "5/min",
+    },
+    # NginxからX-Forwarded-Forというカンマ区切りのIPアドレス(文字列)が送られる
+    # X-Forwarded-Forから、プロキシサーバーの数に応じてクライアントのIPアドレスを取得する
+    # 取得したIPアドレスをもとに、APIのリクエスト回数を制限する
+    # 開発環境：0（REMOTE_ADDRから直接取得）
+    # 本番環境：1（X-Forwarded-Forの右から1番目を取得）
+    "NUM_PROXIES": 0 if DEBUG else 1,
+}

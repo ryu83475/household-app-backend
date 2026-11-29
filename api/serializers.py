@@ -2,6 +2,8 @@ from rest_framework import serializers
 from .models import Transaction
 from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -26,6 +28,18 @@ class UserSerializer(serializers.ModelSerializer):
             user.save()
 
         return user
+
+    def validate(self, attrs):
+        # 登録予定のユーザー情報を作成（DBには保存しない）
+        user = User(username=attrs["username"])
+
+        # settings.pyで定義されたパスワードバリデーターを実行
+        try:
+            validate_password(attrs["password"], user=user)
+        except ValidationError as e:
+            raise serializers.ValidationError({"password": e.messages})
+
+        return attrs
 
 
 class TransactionSerializer(serializers.ModelSerializer):
